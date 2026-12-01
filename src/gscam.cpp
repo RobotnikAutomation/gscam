@@ -387,14 +387,19 @@ namespace gscam {
       }
 
       // Release the buffer
-      if(buf) {
-#if (GST_VERSION_MAJOR == 1)
-        gst_memory_unmap(memory, &info);
-        gst_memory_unref(memory);
-#endif
-        gst_buffer_unref(buf);
-      }
+      // Release the GStreamer frame resources
+      if (buf) {
+      #if (GST_VERSION_MAJOR == 1)
+          gst_memory_unmap(memory, &info);
+          gst_memory_unref(memory);
 
+          // The sample owns the buffer.
+          // Release the sample instead of the buffer directly.
+          gst_sample_unref(sample);
+      #else
+          gst_buffer_unref(buf);
+      #endif
+      }
       ros::spinOnce();
     }
   }
